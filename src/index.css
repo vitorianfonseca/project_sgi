@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* La Redoute-inspired Design System */
+@layer base {
+  :root {
+    /* Core palette - La Redoute style */
+    --background: 0 0% 97%; /* #f7f7f7 */
+    --foreground: 0 0% 13%; /* #222222 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 13%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 13%;
+
+    /* Primary - dark charcoal/black for buttons */
+    --primary: 0 0% 13%;
+    --primary-foreground: 0 0% 100%;
+
+    /* Secondary - light grey */
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 13%;
+
+    /* Muted text */
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+
+    /* Accent - subtle */
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 13%;
+
+    /* Destructive/Promo - La Redoute red */
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Success/New - green */
+    --success: 120 40% 40%;
+    --success-foreground: 0 0% 100%;
+
+    /* Borders */
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 13%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --promo-red: 350 85% 60%;
+    --new-green: 120 40% 40%;
+    --wood: 30 50% 45%;
+    --price-current: 0 0% 13%;
+    --price-old: 0 0% 60%;
+    --hero-bg: 350 50% 95%;
+
+    /* Sidebar tokens */
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 26%;
+    --sidebar-primary: 0 0% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 91%;
+    --sidebar-ring: 0 0% 60%;
+  }
+
+  .dark {
+    --background: 0 0% 7%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 0 0% 13%;
+    --secondary: 0 0% 17%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 17%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 0 0% 17%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 17%;
+    --input: 0 0% 17%;
+    --ring: 0 0% 84%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+@layer components {
+  /* La Redoute Button Styles */
+  .btn-primary {
+    @apply bg-primary text-primary-foreground px-8 py-3 rounded-full font-medium 
+           transition-all duration-200 hover:opacity-90 active:scale-[0.98];
+  }
+
+  .btn-secondary {
+    @apply bg-card text-foreground border border-foreground px-8 py-3 rounded-full 
+           font-medium transition-all duration-200 hover:bg-foreground hover:text-card;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-foreground px-4 py-2 rounded-lg font-medium 
+           transition-all duration-200 hover:bg-secondary;
+  }
+
+  /* Product Card Hover */
+  .product-card {
+    @apply bg-card rounded-xl border border-border overflow-hidden 
+           transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* Badge Styles */
+  .badge-promo {
+    @apply bg-destructive text-destructive-foreground text-xs font-semibold 
+           px-2.5 py-1 rounded-full;
+  }
+
+  .badge-new {
+    @apply text-xs font-semibold px-2.5 py-1 rounded-full;
+    background-color: hsl(var(--success));
+    color: hsl(var(--success-foreground));
+  }
+
+  /* Color Dots */
+  .color-dot {
+    @apply w-6 h-6 rounded-full border-2 border-transparent cursor-pointer 
+           transition-all duration-200 hover:scale-110;
+  }
+
+  .color-dot.selected {
+    @apply border-foreground ring-2 ring-offset-2 ring-foreground/20;
+  }
+
+  .color-dot-black {
+    @apply bg-foreground;
+  }
+
+  .color-dot-white {
+    @apply bg-white border-border;
+  }
+
+  .color-dot-wood {
+    background-color: hsl(var(--wood));
+  }
+
+  /* 3D Viewer Placeholder */
+  .viewer-3d-placeholder {
+    @apply border-2 border-dashed border-muted-foreground/30 rounded-xl 
+           bg-muted/50 p-8 text-center;
+  }
+
+  /* Price Styles */
+  .price-current {
+    @apply text-2xl font-bold text-foreground;
+  }
+
+  .price-old {
+    @apply text-lg text-muted-foreground line-through;
+  }
+
+  /* Nav Link */
+  .nav-link {
+    @apply uppercase text-sm tracking-wider font-medium text-foreground/80 
+           relative pb-1 transition-colors hover:text-foreground;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-0.5 bg-foreground transition-all duration-300;
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    @apply w-full;
+  }
+
+  /* Filter Section */
+  .filter-section {
+    @apply border-b border-border pb-4 mb-4;
+  }
+
+  .filter-title {
+    @apply text-sm font-semibold uppercase tracking-wider mb-3;
+  }
+}
+
+@layer utilities {
+  .letter-spacing-wide {
+    letter-spacing: 0.2em;
+  }
+}
