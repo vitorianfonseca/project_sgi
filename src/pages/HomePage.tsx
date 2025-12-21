@@ -17,21 +17,16 @@ const HomePage = () => {
           backgroundImage: 'url(/assets/bg-audio.png)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          transform: 'scaleX(-1)',
         }}></div>
-        <div className="absolute inset-0 bg-black/60"></div>
-        <div className="absolute inset-0" style={{
-          background: 'linear-gradient(90deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 100%)',
-        }}></div>
-        <div className="container mx-auto px-4 py-16 md:py-24 relative z-10">
+        <div className="container mx-auto px-4 py-12 sm:py-16 md:py-24 relative z-10">
           <div className="max-w-2xl">
-            <span className="inline-block text-sm uppercase tracking-widest text-white/80 mb-4">
+            <span className="inline-block text-xs sm:text-sm uppercase tracking-widest text-white/80 mb-3 sm:mb-4">
               Nova Coleção 2025
             </span>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-white">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4 sm:mb-6 text-white">
               Áudio & Hi-Fi
             </h1>
-            <p className="text-lg text-white/90 mb-8 max-w-lg">
+            <p className="text-base sm:text-lg text-white/90 mb-6 sm:mb-8 max-w-lg">
               Descubra a nossa seleção premium de gira-discos, colunas e sistemas Hi-Fi. 
               Som de qualidade para os verdadeiros apreciadores de música.
             </p>
@@ -54,7 +49,7 @@ const HomePage = () => {
             Categorias
           </SectionTitle>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
             {[
               { icon: Disc3, title: 'Gira-discos', desc: 'Do vintage ao moderno', color: 'bg-amber-900/10' },
               { icon: Volume2, title: 'Colunas', desc: 'Bluetooth e Hi-Fi', color: 'bg-blue-900/10' },
@@ -63,7 +58,7 @@ const HomePage = () => {
               <Link
                 key={i}
                 to="/categoria/audio"
-                className="group p-8 rounded-xl border border-border hover:border-foreground/30 
+                className="group p-6 sm:p-8 rounded-xl border border-border hover:border-foreground/30 
                          transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className={`w-16 h-16 rounded-full ${cat.color} flex items-center justify-center mb-4

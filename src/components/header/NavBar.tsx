@@ -13,15 +13,15 @@ const NavBar = () => {
   const location = useLocation();
 
   return (
-    <nav className="border-t border-border">
+    <nav className="border-t border-border overflow-x-auto">
       <div className="container mx-auto">
-        <ul className="flex items-center justify-center gap-8 py-3">
+        <ul className="flex items-center justify-start md:justify-center gap-4 sm:gap-6 md:gap-8 py-3 px-2 sm:px-4 md:px-0 min-w-max md:min-w-0">
           {navItems.map((item) => (
             <li key={item.label}>
               <Link
                 to={item.href}
                 className={cn(
-                  'nav-link',
+                  'nav-link text-sm whitespace-nowrap',
                   (location.pathname === item.href || 
                    (item.href === '/categoria/audio' && location.pathname.startsWith('/categoria'))) && 'active'
                 )}

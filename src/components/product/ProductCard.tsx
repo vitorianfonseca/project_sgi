@@ -52,7 +52,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
 
           {/* Badge */}
           {(product.discountPercent || product.isNew) && (
-            <div className="absolute top-3 left-3">
+            <div className="absolute top-2 sm:top-3 left-2 sm:left-3">
               {product.discountPercent ? (
                 <Badge type="promo">-{product.discountPercent}%</Badge>
               ) : (
@@ -65,17 +65,17 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <button
             onClick={handleFavouriteClick}
             className={cn(
-              'absolute top-3 right-3 p-2 rounded-full bg-card/90 backdrop-blur-sm',
+              'absolute top-2 sm:top-3 right-2 sm:right-3 p-1.5 sm:p-2 rounded-full bg-card/90 backdrop-blur-sm',
               'transition-all duration-200 hover:scale-110',
               favourite && 'bg-destructive text-destructive-foreground'
             )}
             aria-label={favourite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
           >
-            <Heart className={cn('w-5 h-5', favourite && 'fill-current')} />
+            <Heart className={cn('w-4 sm:w-5 h-4 sm:h-5', favourite && 'fill-current')} />
           </button>
 
           {/* Quick View on Hover */}
-          <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="absolute inset-x-0 bottom-0 p-2 sm:p-3 opacity-0 group-hover:opacity-100 transition-opacity hidden sm:block">
             <span className="block w-full text-center text-sm font-medium bg-card/95 backdrop-blur-sm py-2 rounded-lg">
               Vista rápida
             </span>
@@ -83,14 +83,14 @@ const ProductCard = ({ product }: ProductCardProps) => {
         </div>
 
         {/* Content */}
-        <div className="p-4 flex flex-col flex-1">
+        <div className="p-3 sm:p-4 flex flex-col flex-1">
           {/* Brand */}
-          <span className="text-xs text-muted-foreground uppercase tracking-wider mb-1">
+          <span className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-wider mb-1">
             {product.brand}
           </span>
 
           {/* Name */}
-          <h3 className="font-medium text-sm leading-tight mb-2 line-clamp-2 group-hover:text-muted-foreground transition-colors">
+          <h3 className="font-medium text-xs sm:text-sm leading-tight mb-2 line-clamp-2 group-hover:text-muted-foreground transition-colors">
             {product.name}
           </h3>
 

@@ -197,52 +197,54 @@ const CategoryAudioPage = () => {
 
   return (
     <div className="animate-fade-in">
-      <div className="container mx-auto px-4">
-        <Breadcrumb items={[
-          { label: 'La Redoute', href: '/' },
-          { label: 'Casa', href: '#' },
-          { label: 'Áudio & Hi-Fi' },
-        ]} />
+      <div className="container mx-auto px-3 sm:px-4">
+        <div className="hidden sm:block">
+          <Breadcrumb items={[
+            { label: 'La Redoute', href: '/' },
+            { label: 'Casa', href: '#' },
+            { label: 'Áudio & Hi-Fi' },
+          ]} />
+        </div>
 
         <SectionTitle subtitle="Gira-discos, colunas e sistemas Hi-Fi">
           Áudio & Hi-Fi
         </SectionTitle>
 
         {/* Top Bar */}
-        <div className="flex items-center justify-between py-4 border-b border-border mb-6">
-          <div className="flex items-center gap-4">
+        <div className="flex items-center justify-between py-3 sm:py-4 border-b border-border mb-4 sm:mb-6">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button
               onClick={() => setShowMobileFilters(true)}
-              className="lg:hidden flex items-center gap-2 text-sm font-medium"
+              className="lg:hidden flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-medium px-3 py-1.5 border border-border rounded-lg"
             >
-              <SlidersHorizontal className="w-4 h-4" />
+              <SlidersHorizontal className="w-3.5 sm:w-4 h-3.5 sm:h-4" />
               Filtros
             </button>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-xs sm:text-sm text-muted-foreground">
               <strong className="text-foreground">{filteredProducts.length}</strong> artigos
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground hidden sm:inline">Ordenar por:</span>
+          <div className="flex items-center gap-1 sm:gap-2">
+            <span className="text-xs sm:text-sm text-muted-foreground hidden sm:inline">Ordenar por:</span>
             <div className="relative">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="appearance-none px-4 py-2 pr-8 text-sm border border-border rounded-lg 
+                className="appearance-none px-2 sm:px-4 py-1.5 sm:py-2 pr-6 sm:pr-8 text-xs sm:text-sm border border-border rounded-lg 
                            bg-transparent cursor-pointer focus:outline-none focus:border-foreground"
               >
                 <option value="relevance">Relevância</option>
-                <option value="price-asc">Preço: menor primeiro</option>
-                <option value="price-desc">Preço: maior primeiro</option>
+                <option value="price-asc">Preço: menor</option>
+                <option value="price-desc">Preço: maior</option>
               </select>
-              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" />
+              <ChevronDown className="absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 w-3 sm:w-4 h-3 sm:h-4 pointer-events-none" />
             </div>
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="flex gap-8">
+        <div className="flex gap-6 lg:gap-8">
           {/* Sidebar - Desktop */}
           <div className="hidden lg:block w-64 flex-shrink-0">
             <FilterSidebar />
@@ -251,7 +253,7 @@ const CategoryAudioPage = () => {
           {/* Products Grid */}
           <div className="flex-1">
             {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
                 {filteredProducts.map((product, index) => (
                   <div 
                     key={product.id} 
@@ -286,14 +288,22 @@ const CategoryAudioPage = () => {
             className="absolute inset-0 bg-foreground/50"
             onClick={() => setShowMobileFilters(false)}
           />
-          <div className="absolute right-0 top-0 bottom-0 w-80 bg-card p-6 overflow-y-auto animate-slide-in">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-semibold">Filtros</h2>
-              <button onClick={() => setShowMobileFilters(false)}>
+          <div className="absolute right-0 top-0 bottom-0 w-[85vw] max-w-sm bg-card p-4 sm:p-6 overflow-y-auto animate-slide-in">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <h2 className="text-base sm:text-lg font-semibold">Filtros</h2>
+              <button onClick={() => setShowMobileFilters(false)} className="p-1">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <FilterSidebar />
+            <div className="mt-6 pt-6 border-t border-border">
+              <button
+                onClick={() => setShowMobileFilters(false)}
+                className="w-full py-3 bg-foreground text-background rounded-lg font-medium text-sm"
+              >
+                Ver {filteredProducts.length} produtos
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -115,13 +115,13 @@ const ProductDetailPage = () => {
     <div className="animate-fade-in">
       {/* Modal 3D Viewer */}
       {show3DViewer && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-5xl h-[80vh]">
+        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-2 sm:p-4">
+          <div className="relative w-full max-w-5xl h-[70vh] sm:h-[80vh]">
             <button
               onClick={() => setShow3DViewer(false)}
-              className="absolute -top-12 right-0 p-2 text-white/80 hover:text-white transition-colors"
+              className="absolute -top-10 sm:-top-12 right-0 p-2 text-white/80 hover:text-white transition-colors"
             >
-              <X className="w-8 h-8" />
+              <X className="w-6 sm:w-8 h-6 sm:h-8" />
             </button>
             <div className="w-full h-full rounded-xl overflow-hidden">
               <ProductViewer3D modelPath={modelPath} productName={product.name} selectedColor={selectedColor} />
@@ -130,17 +130,19 @@ const ProductDetailPage = () => {
         </div>
       )}
 
-      <div className="container mx-auto px-4">
-        <Breadcrumb items={[
-          { label: 'La Redoute', href: '/' },
-          { label: 'Áudio & Hi-Fi', href: '/categoria/audio' },
-          { label: product.name },
-        ]} />
+      <div className="container mx-auto px-3 sm:px-4">
+        <div className="hidden sm:block">
+          <Breadcrumb items={[
+            { label: 'La Redoute', href: '/' },
+            { label: 'Áudio & Hi-Fi', href: '/categoria/audio' },
+            { label: product.name },
+          ]} />
+        </div>
 
         {/* Main Product Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 mb-8 sm:mb-16">
           {/* Left Column - 3D Viewer + Thumbnails */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {/* 3D Viewer (Main Display) */}
             <div className="relative">
               {/* Badges */}
@@ -179,22 +181,22 @@ const ProductDetailPage = () => {
           </div>
 
           {/* Right Column - Product Info */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Brand & Title */}
             <div>
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">
+              <span className="text-xs sm:text-sm text-muted-foreground uppercase tracking-wider">
                 {product.brand}
               </span>
-              <h1 className="text-2xl md:text-3xl font-bold mt-1">{product.name}</h1>
-              <p className="text-sm text-muted-foreground mt-1">Ref. {product.id.toUpperCase()}</p>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mt-1">{product.name}</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">Ref. {product.id.toUpperCase()}</p>
             </div>
 
             {/* Rating */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
               <RatingStars rating={product.rating} size="md" showValue />
               <button 
                 onClick={scrollToReviews}
-                className="text-sm text-muted-foreground hover:text-foreground underline transition-colors"
+                className="text-xs sm:text-sm text-muted-foreground hover:text-foreground underline transition-colors text-left"
               >
                 Ver {product.reviewsCount} avaliações
               </button>
@@ -245,12 +247,12 @@ const ProductDetailPage = () => {
             </div>
 
             {/* Delivery Info */}
-            <div className="p-4 bg-secondary rounded-xl space-y-3">
-              <h3 className="font-medium flex items-center gap-2">
-                <Truck className="w-5 h-5" />
+            <div className="p-3 sm:p-4 bg-secondary rounded-xl space-y-2 sm:space-y-3">
+              <h3 className="font-medium flex items-center gap-2 text-sm sm:text-base">
+                <Truck className="w-4 sm:w-5 h-4 sm:h-5" />
                 Entrega
               </h3>
-              <ul className="text-sm space-y-1 text-muted-foreground">
+              <ul className="text-xs sm:text-sm space-y-1 text-muted-foreground">
                 <li>{product.deliveryInfo}</li>
                 <li>Entrega ao domicílio ou ponto de recolha</li>
                 <li className="text-success">Portes grátis acima de 50€</li>
@@ -258,10 +260,10 @@ const ProductDetailPage = () => {
             </div>
 
             {/* Action Buttons */}
-            <div className="space-y-3 pt-4">
+            <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4">
               <Button 
                 onClick={handleAddToCart} 
-                className="w-full"
+                className="w-full text-sm sm:text-base py-2.5 sm:py-3"
                 disabled={isAdding}
               >
                 {isAdding ? 'A adicionar...' : 'Adicionar ao cesto'}
@@ -270,7 +272,7 @@ const ProductDetailPage = () => {
               <Button 
                 variant="secondary" 
                 onClick={handleView3D}
-                className="w-full"
+                className="w-full text-sm sm:text-base py-2.5 sm:py-3"
               >
                 <Box className="w-4 h-4 mr-2" />
                 Ver em ambiente 3D
@@ -279,11 +281,11 @@ const ProductDetailPage = () => {
               <button
                 onClick={() => toggleFavourite(product.id)}
                 className={cn(
-                  'w-full flex items-center justify-center gap-2 py-3 text-sm font-medium transition-colors',
+                  'w-full flex items-center justify-center gap-2 py-2.5 sm:py-3 text-xs sm:text-sm font-medium transition-colors',
                   favourite ? 'text-destructive' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                <Heart className={cn('w-5 h-5', favourite && 'fill-current')} />
+                <Heart className={cn('w-4 sm:w-5 h-4 sm:h-5', favourite && 'fill-current')} />
                 {favourite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
               </button>
             </div>

@@ -18,10 +18,64 @@ const ProductViewer3D = ({
   selectedColor = 'preto',
 }: ProductViewer3DProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const modelRef = useRef<THREE.Group | null>(null);
+  const marbleMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const baseMeshesRef = useRef<Array<{ mesh: THREE.Mesh; originalMaterial: THREE.Material | THREE.Material[]; index: number }>>([]);
+  const clickableMeshesRef = useRef<THREE.Object3D[]>([]);
+  const raycasterRef = useRef<THREE.Raycaster | null>(null);
+  const lidRef = useRef<THREE.Object3D | null>(null);
+  const lidBaseRotationXRef = useRef<number>(0);
+  const lidOpenRef = useRef<boolean>(false);
+  const isAnimatingRef = useRef<boolean>(false);
+  
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const toggleFullscreen = () => setIsFullscreen((prev) => !prev);
+
+  // Carregar texturas Marble apenas uma vez
+  useEffect(() => {
+    if (!marbleMaterialRef.current) {
+      const TextureLoaderMarble = new THREE.TextureLoader();
+      const marbleBaseColor = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_basecolor.jpg");
+      const marbleAO = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_ambientOcclusion.jpg");    
+      const marbleNormal = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_normal.jpg");
+      const marbleHeight = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_height.jpg");
+
+      marbleMaterialRef.current = new THREE.MeshStandardMaterial({
+        map: marbleBaseColor,
+        aoMap: marbleAO,
+        normalMap: marbleNormal,
+        bumpMap: marbleHeight,
+        side: THREE.DoubleSide,
+      });
+    }
+  }, []);
+
+  // Atualizar material quando a cor muda (sem refresh da cena)
+  useEffect(() => {
+    if (baseMeshesRef.current.length === 0 || !marbleMaterialRef.current) return;
+
+    baseMeshesRef.current.forEach(({ mesh, originalMaterial, index }) => {
+      if (selectedColor === 'branco') {
+        if (Array.isArray(mesh.material)) {
+          mesh.material[index] = marbleMaterialRef.current!;
+        } else {
+          mesh.material = marbleMaterialRef.current!;
+        }
+      } else {
+        // Restaurar material original
+        if (Array.isArray(mesh.material)) {
+          mesh.material[index] = Array.isArray(originalMaterial) ? originalMaterial[index] : originalMaterial;
+        } else {
+          mesh.material = originalMaterial as THREE.Material;
+        }
+      }
+    });
+  }, [selectedColor]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -30,25 +84,6 @@ const ProductViewer3D = ({
     const width = container.clientWidth;
     const height = container.clientHeight;
 
-    // ===== MATERIAIS =====
-    const TextureLoaderMarble = new THREE.TextureLoader();
-    const marbleBaseColor = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_basecolor.jpg");
-
-    const marbleAO = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_ambientOcclusion.jpg");    
-
-    const marbleNormal = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_normal.jpg");
-
-    const marbleHeight = TextureLoaderMarble.load("/materials/Marble/Marble_White_006_height.jpg");
-
-    const Marble = new THREE.MeshStandardMaterial({
-      map: marbleBaseColor,
-      aoMap: marbleAO,
-      normalMap: marbleNormal,
-      bumpMap: marbleHeight,
-      side: THREE.DoubleSide,
-    });
-    
-
     // ===== CENA =====
     const scene = new THREE.Scene();
     scene.background = null;
@@ -56,6 +91,7 @@ const ProductViewer3D = ({
     // ===== CÂMERA =====
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
     camera.position.set(2.5, 1.2, 2.5);
+    cameraRef.current = camera;
 
     // ===== RENDERIZADOR =====
     const renderer = new THREE.WebGLRenderer({
@@ -68,108 +104,50 @@ const ProductViewer3D = ({
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    rendererRef.current = renderer;
+    raycasterRef.current = new THREE.Raycaster();
     
-    // SOMBRAS DE ALTA QUALIDADE
+    // SOMBRAS
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.VSMShadowMap; // Sombras mais suaves
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     
     container.appendChild(renderer.domElement);
 
     // ===== ILUMINAÇÃO =====
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
-    // Luz principal - sombra principal difusa
+    // Luz principal com sombra
     const mainLight = new THREE.DirectionalLight(0xffffff, 1.0);
-    mainLight.position.set(4, 8, 4);
+    mainLight.position.set(3, 6, 3);
     mainLight.castShadow = true;
     mainLight.shadow.mapSize.width = 2048;
     mainLight.shadow.mapSize.height = 2048;
-    mainLight.shadow.camera.near = 0.1;
-    mainLight.shadow.camera.far = 30;
-    mainLight.shadow.camera.left = -4;
-    mainLight.shadow.camera.right = 4;
-    mainLight.shadow.camera.top = 4;
-    mainLight.shadow.camera.bottom = -4;
+    mainLight.shadow.camera.near = 0.5;
+    mainLight.shadow.camera.far = 20;
+    mainLight.shadow.camera.left = -3;
+    mainLight.shadow.camera.right = 3;
+    mainLight.shadow.camera.top = 3;
+    mainLight.shadow.camera.bottom = -3;
     mainLight.shadow.bias = -0.0001;
-    mainLight.shadow.blurSamples = 25;
-    mainLight.shadow.radius = 8; // Sombra bem suave
+    mainLight.shadow.normalBias = 0.02;
     scene.add(mainLight);
 
-    // Luz secundária - para sombra de contacto mais definida
-    const contactLight = new THREE.DirectionalLight(0xffffff, 0.3);
-    contactLight.position.set(0, 3, 0); // Mais perto, diretamente acima
-    contactLight.castShadow = true;
-    contactLight.shadow.mapSize.width = 1024;
-    contactLight.shadow.mapSize.height = 1024;
-    contactLight.shadow.camera.near = 0.1;
-    contactLight.shadow.camera.far = 10;
-    contactLight.shadow.camera.left = -3;
-    contactLight.shadow.camera.right = 3;
-    contactLight.shadow.camera.top = 3;
-    contactLight.shadow.camera.bottom = -3;
-    contactLight.shadow.bias = -0.0001;
-    contactLight.shadow.radius = 2; // Mais nítida perto do objeto
-    scene.add(contactLight);
-
-    // Luz de preenchimento (sem sombra)
+    // Luz de preenchimento
     const fillLight = new THREE.DirectionalLight(0xffffff, 0.4);
-    fillLight.position.set(-3, 5, -2);
+    fillLight.position.set(-3, 4, -2);
     scene.add(fillLight);
 
     // ===== PLANO DE SOMBRAS =====
-    const shadowPlaneGeometry = new THREE.PlaneGeometry(20, 20);
+    const shadowPlaneGeometry = new THREE.PlaneGeometry(15, 15);
     const shadowPlaneMaterial = new THREE.ShadowMaterial({
       opacity: 0.25,
-      color: 0x000000,
     });
     const shadowPlane = new THREE.Mesh(shadowPlaneGeometry, shadowPlaneMaterial);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = -0.5;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
-
-    // ===== SOMBRA DE CONTACTO EXTRA (blob shadow) =====
-    // Simula ambient occlusion no chão
-    const contactShadowGeometry = new THREE.PlaneGeometry(2.5, 2.5);
-    const contactShadowTexture = createContactShadowTexture();
-    const contactShadowMaterial = new THREE.MeshBasicMaterial({
-      map: contactShadowTexture,
-      transparent: true,
-      opacity: 0.4,
-      depthWrite: false,
-      blending: THREE.MultiplyBlending,
-    });
-    const contactShadow = new THREE.Mesh(contactShadowGeometry, contactShadowMaterial);
-    contactShadow.rotation.x = -Math.PI / 2;
-    contactShadow.position.y = -0.49; // Ligeiramente acima do plano de sombras
-    scene.add(contactShadow);
-
-    // Função para criar textura de sombra de contacto
-    function createContactShadowTexture(): THREE.Texture {
-      const size = 256;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d')!;
-      
-      // Gradiente radial para sombra suave
-      const gradient = ctx.createRadialGradient(
-        size / 2, size / 2, 0,
-        size / 2, size / 2, size / 2
-      );
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
-      gradient.addColorStop(0.4, 'rgba(0, 0, 0, 0.3)');
-      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.1)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, size, size);
-      
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.needsUpdate = true;
-      return texture;
-    }
 
     // ===== HDRI ENVIRONMENT =====
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
@@ -210,20 +188,32 @@ const ProductViewer3D = ({
                     matName.includes('wood') ||
                     matName.includes('madeira');
 
+                  const isLid =
+                    matName.includes('lid') ||
+                    matName.includes('tampa') ||
+                    matName.includes('cover');
+
                   if (isGlass) {
+                    // Vidro com transmission mas SEM thickness (evita distorção)
                     const glassMat = new THREE.MeshPhysicalMaterial({
                       color: new THREE.Color(0xffffff),
                       metalness: 0,
-                      roughness: 0.02,
+                      roughness: 0.0,
+                      // Transmission para transparência real
                       transmission: 0.95,
-                      thickness: 0.1,
+                      thickness: 0, // ZERO = sem refração/distorção
                       ior: 1.5,
+                      // Reflexos fortes
                       envMap: envMap,
                       envMapIntensity: 1.5,
+                      reflectivity: 0.5,
+                      // Specular para brilho
+                      specularIntensity: 1.0,
+                      specularColor: new THREE.Color(0xffffff),
+                      // Config
                       transparent: true,
-                      opacity: 1,
                       side: THREE.FrontSide,
-                      depthWrite: true,
+                      depthWrite: false,
                     });
 
                     if (Array.isArray(mesh.material)) {
@@ -232,15 +222,29 @@ const ProductViewer3D = ({
                       mesh.material = glassMat;
                     }
                     
-                    // Vidro com sombra mais subtil
-                    mesh.castShadow = true;
+                    mesh.castShadow = false;
                     mesh.receiveShadow = false;
-                  } else if (isBase && selectedColor === 'branco') {
-                    // Aplicar material Marble à base quando a cor é branco
-                    if (Array.isArray(mesh.material)) {
-                      mesh.material[index] = Marble;
-                    } else {
-                      mesh.material = Marble;
+                    if (isLid) {
+                      lidRef.current = mesh;
+                      lidBaseRotationXRef.current = mesh.rotation.x;
+                    }
+                  } else if (isBase) {
+                    baseMeshesRef.current.push({
+                      mesh,
+                      originalMaterial: Array.isArray(mesh.material) ? [...mesh.material] : mesh.material,
+                      index
+                    });
+                    
+                    if (selectedColor === 'branco' && marbleMaterialRef.current) {
+                      if (Array.isArray(mesh.material)) {
+                        mesh.material[index] = marbleMaterialRef.current;
+                      } else {
+                        mesh.material = marbleMaterialRef.current;
+                      }
+                    } else if (mat instanceof THREE.MeshStandardMaterial || mat instanceof THREE.MeshPhysicalMaterial) {
+                      mat.envMap = envMap;
+                      mat.envMapIntensity = 1.0;
+                      mat.needsUpdate = true;
                     }
                     
                     mesh.castShadow = true;
@@ -257,6 +261,7 @@ const ProductViewer3D = ({
                   }
                 });
               }
+              clickableMeshesRef.current.push(mesh);
             }
           });
 
@@ -274,10 +279,9 @@ const ProductViewer3D = ({
           gltf.scene.position.y -= boxAfter.min.y;
           gltf.scene.position.y -= 0.5;
 
-          // Posicionar planos de sombra
           shadowPlane.position.y = -0.5;
-          contactShadow.position.y = -0.49;
 
+          modelRef.current = gltf.scene;
           scene.add(gltf.scene);
           setIsLoading(false);
         },
@@ -341,6 +345,69 @@ const ProductViewer3D = ({
     };
     animate();
 
+    // ===== RAYCAST CLICK HANDLER =====
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!rendererRef.current || !cameraRef.current || !raycasterRef.current) return;
+      const rect = rendererRef.current.domElement.getBoundingClientRect();
+      const mouse = new THREE.Vector2(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+        -(((event.clientY - rect.top) / rect.height) * 2 - 1)
+      );
+
+      raycasterRef.current.setFromCamera(mouse, cameraRef.current);
+      const intersects = raycasterRef.current.intersectObjects(clickableMeshesRef.current, true);
+      if (intersects.length > 0) {
+        const hitObj = intersects[0].object;
+        let current: THREE.Object3D | null = hitObj;
+        let nameToLog = current?.name || '';
+        while (current && !nameToLog) {
+          current = current.parent ?? null;
+          nameToLog = current?.name || '';
+        }
+        // eslint-disable-next-line no-console
+        console.log('Objeto clicado:', nameToLog || hitObj.name || '(sem nome)');
+
+        // Se for a tampa, alternar animação
+        const isOnLid = (() => {
+          if (!lidRef.current) return false;
+          let node: THREE.Object3D | null = hitObj;
+          while (node) {
+            if (node === lidRef.current) return true;
+            node = node.parent ?? null;
+          }
+          return false;
+        })();
+        if (isOnLid) {
+          toggleLidAnimation();
+        }
+      }
+    };
+
+    const toggleLidAnimation = () => {
+      if (!lidRef.current || isAnimatingRef.current) return;
+      isAnimatingRef.current = true;
+      const start = performance.now();
+      const duration = 600;
+      const from = lidRef.current.rotation.x;
+      const target = lidOpenRef.current ? lidBaseRotationXRef.current : lidBaseRotationXRef.current + 0.9;
+
+      const step = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = progress < 0.5 ? 2 * progress * progress : -1 + (4 - 2 * progress) * progress;
+        lidRef.current!.rotation.x = from + (target - from) * eased;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          lidRef.current!.rotation.x = target;
+          lidOpenRef.current = !lidOpenRef.current;
+          isAnimatingRef.current = false;
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
+
     // ===== RESIZE =====
     const handleResize = () => {
       if (!containerRef.current) return;
@@ -353,15 +420,21 @@ const ProductViewer3D = ({
 
     window.addEventListener('resize', handleResize);
 
+    sceneRef.current = scene;
+
     return () => {
       window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       controls.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
+      baseMeshesRef.current = [];
+      modelRef.current = null;
+      sceneRef.current = null;
     };
-  }, [modelPath, selectedColor]);
+  }, [modelPath]);
 
   return (
     <div
