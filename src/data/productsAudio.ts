@@ -100,7 +100,7 @@ export const productsAudio: AudioProduct[] = [
       "Entrada AUX 3.5mm",
       "Resistência IPX5"
     ],
-    images: ["main"],
+    images: ["/assets/produto 1.png"],
     deliveryInfo: "Entrega em 2–4 dias úteis"
   },
   {
@@ -124,30 +124,8 @@ export const productsAudio: AudioProduct[] = [
       "Entradas: Phono, AUX, Optical",
       "Colunas de coluna incluídas"
     ],
-    images: ["main"],
+    images: ["/assets/produto 2.png"],
     deliveryInfo: "Entrega em 7–10 dias úteis"
-  },
-  {
-    id: "coluna-portable-mini",
-    name: "Mini Coluna Portátil Wave",
-    brand: "VintageLine",
-    category: "coluna",
-    price: 29.99,
-    isNew: true,
-    colors: ["preto", "branco", "madeira"],
-    mainColor: "branco",
-    rating: 4.2,
-    reviewsCount: 203,
-    shortDescription: "Coluna compacta e elegante, perfeita para levar para qualquer lugar.",
-    fullDescription: "A Wave é a companheira ideal para os seus momentos musicais. Compacta mas potente, com 15W de som claro e definido.",
-    technicalSpecs: [
-      "Potência: 15W",
-      "Bluetooth 5.0",
-      "Bateria: 8h",
-      "Peso: 350g"
-    ],
-    images: ["main"],
-    deliveryInfo: "Entrega em 1–3 dias úteis"
   },
   {
     id: "gira-discos-entry",
@@ -167,52 +145,8 @@ export const productsAudio: AudioProduct[] = [
       "Saída RCA",
       "Cápsula cerâmica"
     ],
-    images: ["main", "angle"],
+    images: ["/assets/produto 4.png"],
     deliveryInfo: "Entrega em 2–4 dias úteis"
-  },
-  {
-    id: "sistema-hifi-compact",
-    name: "Micro Sistema Hi-Fi Compact",
-    brand: "StudioPro",
-    category: "hifi",
-    price: 199.00,
-    oldPrice: 249.00,
-    discountPercent: 19,
-    colors: ["preto", "branco"],
-    mainColor: "preto",
-    rating: 4.3,
-    reviewsCount: 67,
-    shortDescription: "Sistema Hi-Fi compacto com CD, Bluetooth e rádio DAB+.",
-    fullDescription: "O Compact oferece um som de qualidade Hi-Fi num formato reduzido. Perfeito para espaços pequenos sem comprometer a qualidade.",
-    technicalSpecs: [
-      "Potência: 2x40W",
-      "CD, Bluetooth, DAB+/FM",
-      "USB playback",
-      "Colunas destacáveis"
-    ],
-    images: ["main"],
-    deliveryInfo: "Entrega em 3–5 dias úteis"
-  },
-  {
-    id: "coluna-bookshelf-pair",
-    name: "Colunas Bookshelf Premium (Par)",
-    brand: "VintageLine",
-    category: "coluna",
-    price: 149.00,
-    colors: ["preto", "madeira"],
-    mainColor: "madeira",
-    rating: 4.5,
-    reviewsCount: 78,
-    shortDescription: "Par de colunas passivas de estante com acabamento em madeira natural.",
-    fullDescription: "Estas colunas bookshelf oferecem um som detalhado e natural, ideais para combinar com amplificadores de qualidade.",
-    technicalSpecs: [
-      "Potência: 80W (por coluna)",
-      "Impedância: 8 Ohms",
-      "Resposta: 50Hz-20kHz",
-      "Woofer de 5\""
-    ],
-    images: ["main", "pair"],
-    deliveryInfo: "Entrega em 4–6 dias úteis"
   }
 ];
 
