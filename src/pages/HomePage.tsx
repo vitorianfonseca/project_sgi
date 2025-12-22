@@ -13,7 +13,7 @@ const HomePage = () => {
     <div className="animate-fade-in">
       {/* Hero Section */}
       <section className="relative bg-hero overflow-hidden">
-        <div className="container mx-auto px-6 sm:px-10 md:px-14 lg:px-20 py-16 md:py-24 relative">
+        <div className="container mx-auto px-4 py-16 md:py-24 relative">
           <div className="max-w-2xl">
             <span className="inline-block text-sm uppercase tracking-widest text-foreground/60 mb-4">
               Nova Coleção 2025
