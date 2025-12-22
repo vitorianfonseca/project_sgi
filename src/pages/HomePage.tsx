@@ -12,26 +12,21 @@ const HomePage = () => {
   return (
     <div className="animate-fade-in">
       {/* Hero Section */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0" style={{
-          backgroundImage: 'url(/assets/bg-audio.png)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}></div>
-        <div className="container mx-auto px-4 py-12 sm:py-16 md:py-24 relative z-10">
+      <section className="relative bg-hero overflow-hidden">
+        <div className="container mx-auto px-6 sm:px-10 md:px-14 lg:px-20 py-16 md:py-24 relative">
           <div className="max-w-2xl">
-            <span className="inline-block text-xs sm:text-sm uppercase tracking-widest text-white/80 mb-3 sm:mb-4">
+            <span className="inline-block text-sm uppercase tracking-widest text-foreground/60 mb-4">
               Nova Coleção 2025
             </span>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-4 sm:mb-6 text-white">
+            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-foreground">
               Áudio & Hi-Fi
             </h1>
-            <p className="text-base sm:text-lg text-white/90 mb-6 sm:mb-8 max-w-lg">
+            <p className="text-lg text-foreground/70 mb-8 max-w-lg">
               Descubra a nossa seleção premium de gira-discos, colunas e sistemas Hi-Fi. 
               Som de qualidade para os verdadeiros apreciadores de música.
             </p>
             <Link to="/categoria/audio">
-              <Button size="lg" className="group bg-promo hover:bg-promo/90 text-white">
+              <Button size="lg" className="group">
                 Ver categoria Áudio
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Button>
@@ -39,7 +34,10 @@ const HomePage = () => {
           </div>
         </div>
 
-        {/* Decorative elements removed */}
+        {/* Ícone do disco animado (roda lentamente) */}
+        <div className="absolute right-20 md:right-28 lg:right-36 xl:right-44 top-1/2 -translate-y-1/2 hidden lg:block opacity-30">
+          <Disc3 className="w-64 h-64 text-promo animate-spin" style={{ animationDuration: '20s' }} />
+        </div>
       </section>
 
       {/* Categories Section */}

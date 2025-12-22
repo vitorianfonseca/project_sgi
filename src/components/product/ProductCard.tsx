@@ -33,22 +33,24 @@ const ProductCard = ({ product }: ProductCardProps) => {
         {/* Image Container */}
         <div className="relative aspect-square bg-secondary overflow-hidden">
           {/* Product image */}
-          {product.images && product.images.length > 0 ? (
-            <img 
-              src={product.images[0]} 
-              alt={product.name}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            />
-          ) : (
-            <div 
-              className="absolute inset-0 flex items-center justify-center"
-              style={{ backgroundColor: colorMap[product.mainColor] || '#ddd' }}
-            >
-              <span className="text-white/80 text-sm font-medium uppercase tracking-wider">
-                {product.category}
-              </span>
-            </div>
-          )}
+          {(() => {
+            const first = product.images?.[0];
+            const isUrl = typeof first === 'string' && (first.startsWith('/') || first.startsWith('http')) && first.includes('.');
+            const src = isUrl ? first : '/placeholder.svg';
+
+            return (
+              <img
+                src={src}
+                alt={product.name}
+                onError={(e) => {
+                  const img = e.currentTarget as HTMLImageElement;
+                  if (img.src.includes('/placeholder.svg')) return;
+                  img.src = '/placeholder.svg';
+                }}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            );
+          })()}
 
           {/* Badge */}
           {(product.discountPercent || product.isNew) && (

@@ -36,7 +36,12 @@ const QuantitySelector = ({
   };
 
   return (
-    <div className={cn('flex items-center gap-0 border border-border rounded-full overflow-hidden', className)}>
+    <div
+      className={cn(
+        'inline-flex w-fit items-center gap-0 overflow-hidden rounded-full border border-border bg-white',
+        className
+      )}
+    >
       <button
         onClick={handleDecrease}
         disabled={quantity <= min}
@@ -52,7 +57,7 @@ const QuantitySelector = ({
         onChange={handleInputChange}
         min={min}
         max={max}
-        className="w-12 text-center font-medium bg-transparent border-none focus:outline-none 
+        className="w-12 text-center font-medium bg-transparent border-none focus:outline-none
                    [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none 
                    [&::-webkit-inner-spin-button]:appearance-none"
       />

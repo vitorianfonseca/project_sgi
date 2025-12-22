@@ -53,6 +53,7 @@ export const productsAudio: AudioProduct[] = [
     deliveryInfo: "Entrega em 3–5 dias úteis",
     configurations: ["Só gira-discos", "Gira-discos + colunas", "Pack completo Hi-Fi"]
   },
+  /*
   {
     id: "gira-discos-vintage-pro",
     name: "Gira-discos VintageLine Pro",
@@ -74,10 +75,11 @@ export const productsAudio: AudioProduct[] = [
       "Braço em carbono",
       "Cápsula Ortofon 2M Red"
     ],
-    images: ["main", "angle", "detail"],
+    images: ["/assets/product 2.png"],
     deliveryInfo: "Entrega em 5–7 dias úteis",
     configurations: ["Só gira-discos", "Com pré-amplificador"]
   },
+  */
   {
     id: "coluna-bt-studio",
     name: "Coluna Bluetooth StudioPro X1",
@@ -98,7 +100,7 @@ export const productsAudio: AudioProduct[] = [
       "Entrada AUX 3.5mm",
       "Resistência IPX5"
     ],
-    images: ["main", "side"],
+    images: ["/assets/product 3.png"],
     deliveryInfo: "Entrega em 2–4 dias úteis"
   },
   {
@@ -122,7 +124,7 @@ export const productsAudio: AudioProduct[] = [
       "Entradas: Phono, AUX, Optical",
       "Colunas de coluna incluídas"
     ],
-    images: ["main", "detail"],
+    images: ["/assets/product 4.png"],
     deliveryInfo: "Entrega em 7–10 dias úteis"
   },
   {

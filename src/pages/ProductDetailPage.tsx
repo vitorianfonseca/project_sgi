@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Heart, Truck, Shield, RotateCcw, Box, X } from 'lucide-react';
+import { Heart, Truck, Shield, RotateCcw, Box, X, Sun, Moon } from 'lucide-react';
 import ProductViewer3D from '@/components/product/ProductViewer3D';
-import { productsAudio, ProductColor } from '@/data/productsAudio';
+import { productsAudio } from '@/data/productsAudio';
 import { useCart } from '@/context/CartContext';
 import { useFavourites } from '@/context/FavouritesContext';
 import Breadcrumb from '@/components/shared/Breadcrumb';
@@ -11,17 +11,11 @@ import ProductCard from '@/components/product/ProductCard';
 import Button from '@/components/shared/Button';
 import ProductPrice from '@/components/product/ProductPrice';
 import RatingStars from '@/components/product/RatingStars';
-import ColorSelector from '@/components/product/ColorSelector';
+import MaterialSelector from '@/components/product/MaterialSelector';
 import QuantitySelector from '@/components/product/QuantitySelector';
 import Badge from '@/components/product/Badge';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
-
-const colorMap: Record<string, string> = {
-  preto: '#222',
-  branco: '#f5f5f5',
-  madeira: '#8B6914',
-};
 
 // Sample reviews data
 const sampleReviews = [
@@ -61,9 +55,12 @@ const ProductDetailPage = () => {
   const { addToCart } = useCart();
   const { isFavourite, toggleFavourite } = useFavourites();
   
-  const [selectedColor, setSelectedColor] = useState<ProductColor>(product?.mainColor || 'preto');
+  // Estados pensados para guardar as escolhas de materiais e ambiente (comentados como trabalho de estudante)
+  const [baseMaterial, setBaseMaterial] = useState<'madeira' | 'marmore' | 'plastico'>('madeira'); // Controla o material da base do gira-discos
+  const [armMaterial, setArmMaterial] = useState<'aluminio' | 'ouro' | 'plastico'>('plastico'); // Controla o material/acabamento do braço
+  const [lightingEnv, setLightingEnv] = useState(true); // true = com iluminação HDRI, false = sem
+
   const [quantity, setQuantity] = useState(1);
-  const [selectedConfig, setSelectedConfig] = useState(product?.configurations?.[0] || '');
   const [selectedImage, setSelectedImage] = useState(0);
   const [isAdding, setIsAdding] = useState(false);
   const [show3DViewer, setShow3DViewer] = useState(false);
@@ -76,6 +73,23 @@ const ProductDetailPage = () => {
   // Caminho para o modelo 3D (coloque o seu ficheiro .glb em public/models/)
   // Exemplo: const modelPath = '/models/turntable.glb';
   const modelPath: string | undefined = undefined;
+
+  // Thumbnails locais das imagens dos materiais (ficam em public/materialsImage)
+  // Nota (pathing): tudo o que está dentro de "public" pode ser acedido por URL direto,
+  // por isso usamos caminhos do tipo "/materialsImage/...".
+  const baseMaterialOptions = [
+    { label: 'Madeira', value: 'madeira', image: '/materialsImage/Wood094.png' },
+    { label: 'Mármore', value: 'marmore', image: '/materialsImage/marble.png' },
+    { label: 'Plástico', value: 'plastico', image: '/materialsImage/Plastic006.png' },
+  ];
+
+  const armMaterialOptions = [
+    { label: 'Plástico', value: 'plastico', image: '/materialsImage/Plastic006.png' },
+    { label: 'Ouro', value: 'ouro', image: '/materialsImage/Metal034.png' },
+    { label: 'Alumínio', value: 'aluminio', image: '/materialsImage/Metal006.png' },
+  ];
+
+  // A iluminação agora é um toggle simples (botão ON/OFF), em vez de 2 thumbnails.
 
   if (!product) {
     return (
@@ -93,7 +107,8 @@ const ProductDetailPage = () => {
 
   const handleAddToCart = () => {
     setIsAdding(true);
-    addToCart(product.id, selectedColor, selectedConfig, quantity);
+    // Por enquanto o carrinho continua a guardar a "cor" original do produto (vamos alinhar quando o carrinho suportar materiais)
+    addToCart(product.id, product.mainColor, product.configurations?.[0] ?? '', quantity);
     
     toast({
       title: "Adicionado ao cesto",
@@ -111,6 +126,9 @@ const ProductDetailPage = () => {
     document.getElementById('reviews-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Thumbnails com labels de texto para os 4 presets de câmara
+  const viewLabels = ['Front', 'Side 1', 'Side 2', 'Top'];
+
   return (
     <div className="animate-fade-in">
       {/* Modal 3D Viewer */}
@@ -123,8 +141,15 @@ const ProductDetailPage = () => {
             >
               <X className="w-6 sm:w-8 h-6 sm:h-8" />
             </button>
-            <div className="w-full h-full rounded-xl overflow-hidden">
-              <ProductViewer3D modelPath={modelPath} productName={product.name} selectedColor={selectedColor} />
+            <div className="w-full h-full rounded-xl overflow-hidden shadow-md ring-1 ring-foreground/10">
+              <ProductViewer3D
+                modelPath={modelPath}
+                productName={product.name}
+                viewIndex={selectedImage}
+                selectedBaseMaterial={baseMaterial}
+                selectedArmMaterial={armMaterial}
+                lightingEnabled={lightingEnv}
+              />
             </div>
           </div>
         </div>
@@ -141,7 +166,7 @@ const ProductDetailPage = () => {
 
         {/* Main Product Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 mb-8 sm:mb-16">
-          {/* Left Column - 3D Viewer + Thumbnails */}
+          {/* Left Column - Viewer 3D + Thumbnails + Descrição + Especificações */}
           <div className="space-y-3 sm:space-y-4">
             {/* 3D Viewer (Main Display) */}
             <div className="relative">
@@ -155,29 +180,48 @@ const ProductDetailPage = () => {
                   )}
                 </div>
               )}
-              <div className="aspect-square rounded-xl overflow-hidden">
-                <ProductViewer3D modelPath={modelPath} productName={product.name} selectedColor={selectedColor} />
+              <div className="aspect-square rounded-xl overflow-hidden shadow-md ring-1 ring-foreground/10">
+                {product.category === 'gira-discos' ? (
+                  <ProductViewer3D
+                    modelPath={modelPath}
+                    productName={product.name}
+                    viewIndex={selectedImage}
+                    selectedBaseMaterial={baseMaterial}
+                    selectedArmMaterial={armMaterial}
+                    lightingEnabled={lightingEnv}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-secondary to-secondary/50 flex items-center justify-center">
+                    <div className="text-center p-8">
+                      <Box className="w-16 h-16 mx-auto mb-4 text-muted-foreground/40" />
+                      <h3 className="text-2xl font-bold mb-2">Coming Soon</h3>
+                      <p className="text-muted-foreground">Visualizador 3D em desenvolvimento</p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Thumbnails das imagens do produto */}
-            <div className="flex gap-3">
-              {product.images.map((img, index) => (
+            {/* Thumbnails de vista - só para gira-discos */}
+            {product.category === 'gira-discos' && (
+            <div className="grid grid-cols-4 gap-3 w-full">
+              {viewLabels.map((label, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedImage(index)}
                   className={cn(
-                    'w-20 h-20 rounded-lg overflow-hidden border-2 transition-all',
-                    selectedImage === index ? 'border-foreground' : 'border-transparent hover:border-border'
+                    'w-full aspect-square rounded-lg border-2 transition-all flex items-center justify-center text-sm font-medium',
+                    selectedImage === index 
+                      ? 'border-foreground bg-foreground text-background' 
+                      : 'border-border bg-secondary/40 text-foreground hover:border-foreground/50'
                   )}
-                  style={{ backgroundColor: colorMap[selectedColor] || '#ddd' }}
                 >
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-xs text-white/70 uppercase">{img}</span>
-                  </div>
+                  {label}
                 </button>
               ))}
             </div>
+            )}
+
           </div>
 
           {/* Right Column - Product Info */}
@@ -213,37 +257,60 @@ const ProductDetailPage = () => {
               </p>
             </div>
 
-            {/* Color Selector */}
-            <div className="pt-4 border-t border-border">
-              <h3 className="font-medium mb-3">Cor</h3>
-              <ColorSelector
-                colors={product.colors}
-                selectedColor={selectedColor}
-                onColorChange={setSelectedColor}
-              />
-            </div>
+            {/* Material selectors - apenas para gira-discos */}
+            {product.category === 'gira-discos' && (
+              <>
+                {/* Material da base controlado por MaterialSelector (mostra thumbnails das texturas) */}
+                <div className="pt-4 border-t border-border">
+                  <h3 className="font-medium mb-3">Material da Base</h3>
+                  <MaterialSelector
+                    options={baseMaterialOptions}
+                    selected={baseMaterial}
+                    // O MaterialSelector devolve uma string genérica.
+                    // Aqui "convertemos" para o tipo do nosso estado (união de strings) para o TypeScript não reclamar.
+                    onChange={(value) => setBaseMaterial(value as 'madeira' | 'marmore' | 'plastico')}
+                  />
+                </div>
 
-            {/* Configuration */}
-            {product.configurations && product.configurations.length > 0 && (
-              <div>
-                <h3 className="font-medium mb-3">Configuração</h3>
-                <select
-                  value={selectedConfig}
-                  onChange={(e) => setSelectedConfig(e.target.value)}
-                  className="w-full px-4 py-3 border border-border rounded-lg bg-transparent 
-                           focus:outline-none focus:border-foreground transition-colors"
-                >
-                  {product.configurations.map(config => (
-                    <option key={config} value={config}>{config}</option>
-                  ))}
-                </select>
-              </div>
+                {/* Material do braço controlado por outro selector para diferenciar acabamentos */}
+                <div>
+                  <h3 className="font-medium mb-3">Material do Braço</h3>
+                  <MaterialSelector
+                    options={armMaterialOptions}
+                    selected={armMaterial}
+                    // Mesma ideia: garantimos ao TypeScript que só aceitamos os 3 valores definidos.
+                    onChange={(value) => setArmMaterial(value as 'aluminio' | 'ouro' | 'plastico')}
+                  />
+                </div>
+
+                {/* Ambiente / Iluminação: toggle simples ON/OFF (mais rápido de usar) */}
+                <div>
+                  <h3 className="font-medium mb-3">Ambiente / Iluminação</h3>
+                  <button
+                    type="button"
+                    onClick={() => setLightingEnv((prev) => !prev)}
+                    className="w-full border border-black bg-white text-black rounded-lg py-3 flex items-center justify-center gap-2"
+                  >
+                    {lightingEnv ? (
+                      <>
+                        <Sun className="w-4 h-4" />
+                        <span className="text-sm font-medium">Iluminação: Ligada</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-4 h-4" />
+                        <span className="text-sm font-medium">Iluminação: Desligada</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </>
             )}
 
             {/* Quantity */}
             <div>
               <h3 className="font-medium mb-3">Quantidade</h3>
-              <QuantitySelector quantity={quantity} onQuantityChange={setQuantity} />
+              <QuantitySelector quantity={quantity} onQuantityChange={setQuantity} className="mx-auto" />
             </div>
 
             {/* Delivery Info */}
@@ -304,19 +371,19 @@ const ProductDetailPage = () => {
           </div>
         </div>
 
-        {/* Description & Specs */}
-        <section className="mb-16">
+        {/* Descrição e Especificações (lado a lado) */}
+        <section className="mb-10 sm:mb-14">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
-              <h2 className="text-xl font-bold mb-4">Descrição</h2>
+              <h2 className="text-lg sm:text-xl font-bold mb-3">Descrição</h2>
               <p className="text-muted-foreground leading-relaxed">
                 {product.fullDescription || product.shortDescription}
               </p>
             </div>
-            
-            {product.technicalSpecs && (
-              <div>
-                <h2 className="text-xl font-bold mb-4">Especificações técnicas</h2>
+
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold mb-3">Especificações técnicas</h2>
+              {product.technicalSpecs?.length ? (
                 <ul className="space-y-2">
                   {product.technicalSpecs.map((spec, index) => (
                     <li key={index} className="flex items-start gap-2 text-sm">
@@ -325,8 +392,12 @@ const ProductDetailPage = () => {
                     </li>
                   ))}
                 </ul>
-              </div>
-            )}
+              ) : (
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Sem especificações disponíveis para este produto.
+                </p>
+              )}
+            </div>
           </div>
         </section>
 
