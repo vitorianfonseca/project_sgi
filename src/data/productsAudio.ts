@@ -100,7 +100,7 @@ export const productsAudio: AudioProduct[] = [
       "Entrada AUX 3.5mm",
       "Resistência IPX5"
     ],
-    images: ["/assets/product 3.png"],
+    images: ["main"],
     deliveryInfo: "Entrega em 2–4 dias úteis"
   },
   {
@@ -124,7 +124,7 @@ export const productsAudio: AudioProduct[] = [
       "Entradas: Phono, AUX, Optical",
       "Colunas de coluna incluídas"
     ],
-    images: ["/assets/product 4.png"],
+    images: ["main"],
     deliveryInfo: "Entrega em 7–10 dias úteis"
   },
   {
