@@ -35,7 +35,7 @@ const HomePage = () => {
         </div>
 
         {/* Ícone do disco animado (roda lentamente) */}
-        <div className="absolute right-20 md:right-28 lg:right-36 xl:right-44 top-1/2 -translate-y-1/2 hidden lg:block opacity-30">
+        <div className="absolute right-4 md:right-8 lg:right-12 xl:right-16 top-1/2 -translate-y-1/2 hidden lg:block opacity-30">
           <Disc3 className="w-64 h-64 text-promo animate-spin" style={{ animationDuration: '20s' }} />
         </div>
       </section>
