@@ -13,7 +13,7 @@ const Header = () => {
         <div className="flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
           {/* Logo */}
           <Link to="/" className="flex-shrink-0">
-            <img src="/assets/logo.png" alt="La Redoute" className="h-10 sm:h-12 md:h-16 w-auto" />
+            <img src="/assets/logo.png" alt="La Redoute" className="h-12 sm:h-14 md:h-20 w-auto" />
           </Link>
 
           {/* Search */}
