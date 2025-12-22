@@ -14,29 +14,31 @@ const HomePage = () => {
       {/* Hero Section */}
       <section className="relative bg-hero overflow-hidden">
         <div className="container mx-auto px-4 py-16 md:py-24 relative">
-          <div className="max-w-2xl">
-            <span className="inline-block text-sm uppercase tracking-widest text-foreground/60 mb-4">
-              Nova Coleção 2025
-            </span>
-            <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-foreground">
-              Áudio & Hi-Fi
-            </h1>
-            <p className="text-lg text-foreground/70 mb-8 max-w-lg">
-              Descubra a nossa seleção premium de gira-discos, colunas e sistemas Hi-Fi. 
-              Som de qualidade para os verdadeiros apreciadores de música.
-            </p>
-            <Link to="/categoria/audio">
-              <Button size="lg" className="group">
-                Ver categoria Áudio
-                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </Link>
-          </div>
-        </div>
+          <div className="flex items-center justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-block text-sm uppercase tracking-widest text-foreground/60 mb-4">
+                Nova Coleção 2025
+              </span>
+              <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-6 text-foreground">
+                Áudio & Hi-Fi
+              </h1>
+              <p className="text-lg text-foreground/70 mb-8 max-w-lg">
+                Descubra a nossa seleção premium de gira-discos, colunas e sistemas Hi-Fi. 
+                Som de qualidade para os verdadeiros apreciadores de música.
+              </p>
+              <Link to="/categoria/audio">
+                <Button size="lg" className="group">
+                  Ver categoria Áudio
+                  <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
+            </div>
 
-        {/* Ícone do disco animado (roda lentamente) */}
-        <div className="absolute right-0 md:right-4 lg:right-8 xl:right-16 top-1/2 -translate-y-1/2 hidden lg:flex items-center justify-end opacity-30">
-          <Disc3 className="w-64 h-64 text-promo animate-spin" style={{ animationDuration: '20s' }} />
+            {/* Ícone do disco animado (roda lentamente) */}
+            <div className="hidden lg:flex items-center justify-end opacity-30">
+              <Disc3 className="w-64 h-64 text-promo animate-spin" style={{ animationDuration: '20s' }} />
+            </div>
+          </div>
         </div>
       </section>
 
