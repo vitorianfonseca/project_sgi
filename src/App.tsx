@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import { FavouritesProvider } from "@/context/FavouritesContext";
 import MainLayout from "@/layout/MainLayout";
+import ScrollToTop from "@/components/ScrollToTop";
 import HomePage from "@/pages/HomePage";
 import CategoryAudioPage from "@/pages/CategoryAudioPage";
 import ProductDetailPage from "@/pages/ProductDetailPage";
@@ -21,6 +22,7 @@ const App = () => (
           <Toaster />
           <Sonner />
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
